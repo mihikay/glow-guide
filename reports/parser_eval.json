@@ -1,7 +1,7 @@
 {
   "dev": {
-    "intent_accuracy": 0.952,
-    "n_intent": 124,
+    "intent_accuracy": 0.945,
+    "n_intent": 128,
     "recommend_all_filters_exact": 1.0,
     "n_recommend": 38,
     "per_field_accuracy": {
@@ -17,11 +17,17 @@
       "skin_type": 1.0,
       "brand": 1.0
     },
-    "product_resolution_accuracy": 0.911,
-    "n_product_questions": 45,
+    "product_resolution_accuracy": 0.898,
+    "n_product_questions": 49,
     "misses": [
       {
         "id": "rec-04",
+        "field": "intent",
+        "want": "recommend",
+        "got": "product"
+      },
+      {
+        "id": "rec-13",
         "field": "intent",
         "want": "recommend",
         "got": "product"
@@ -47,6 +53,18 @@
           ]
         ],
         "got": []
+      },
+      {
+        "id": "prod-15",
+        "field": "products",
+        "want": [
+          [
+            "P232903"
+          ]
+        ],
+        "got": [
+          "P900365"
+        ]
       },
       {
         "id": "rev-03",

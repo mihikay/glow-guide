@@ -156,12 +156,13 @@ class Plan:
     brand: str | None = None
     missing_brand: str | None = None
     medical_reason: str | None = None
+    recent: bool = False                                        # "recent reviews", "lately", "2025"
 
     def to_dict(self) -> dict:
         return asdict(self)
 
     def filter_summary(self) -> str:
-        bits = []
+        bits = ["reviews from 2024-2025"] if self.recent else []
         if self.category:
             bits.append(self.subcategory or self.category)
         if self.max_price is not None:
@@ -267,6 +268,8 @@ class Catalog:
         N = len(self.names)
         self.idf = {t: math.log(N / c) for t, c in df.items()}
         self.popularity = dict(zip(products["product_id"], products["reviews"].fillna(0)))
+        # Prefer listings with a full card (ingredient list, skin-type ratings) over 2025-only listings of the same name
+        self.full_card = dict(zip(products["product_id"], products["has_ingredients"] if "has_ingredients" in products else [True] * len(products)))
         self.brand_of = dict(zip(products["product_id"], products["brand"]))
         self.by_brand: dict[str, list[str]] = {}
         for pid, b in self.brand_of.items():
@@ -311,7 +314,8 @@ class Catalog:
             if ok:
                 pop = math.log10(1 + self.popularity.get(pid, 0))
                 extra = any(t in PACKAGING and t not in content for t in self.names[pid].split())
-                scored.append((q_cov + 0.1 * n_cov + 0.06 * pop - (0.15 if extra else 0), pid))
+                scored.append((q_cov + 0.1 * n_cov + 0.06 * pop - (0.15 if extra else 0)
+                               + (0.15 if self.full_card.get(pid, True) else 0), pid))
         return max(scored)[1] if scored else None
 
     def find_products(self, qn: str, brands: list[str]) -> list[str]:
@@ -387,9 +391,13 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+RECENT = r"\b(recent(ly)?|lately|latest|newest reviews|these days|this year|202[45])\b"
+
+
 def parse(question: str, catalog: Catalog | None = None) -> Plan:
     q = question.lower().replace("’", "'")
     plan = Plan(question=question)
+    plan.recent = bool(re.search(RECENT, q))
 
     for st, rx in SKIN_TYPES.items():
         if re.search(rx, q):

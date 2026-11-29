@@ -32,3 +32,18 @@ def test_cosing_matching_with_aliases():
     assert c.match("AVOBENZONE") == "BUTYL METHOXYDIBENZOYLMETHANE"
     assert c.match("ALCOHOL DENAT") == "ALCOHOL DENAT."
     assert c.match("UNOBTAINIUM") is None
+
+
+def test_2025_product_matching_rules():
+    import pandas as pd
+    from glowguide.pipeline.recent import match_products
+
+    catalog = pd.DataFrame({"product_id": ["P1", "P2", "P3"], "brand": ["Tatcha"] * 3, "reviews": [10, 5, 3],
+                            "name": ["The Water Cream Oil-Free Pore Minimizing Moisturizer", "The Kissu Lip Mask",
+                                     "Mini The Water Cream"]})
+    recent = pd.DataFrame({"brand": ["Tatcha"] * 3, "name": [
+        "The Water Cream Oil-Free Pore Minimizing Refillable Moisturizer",   # same product, "Refillable" added
+        "The Kissu Lip Treatment",                                            # mask vs treatment: different
+        "The Water Cream"]})                                                  # full size must not match the mini
+    m = match_products(recent, catalog)
+    assert m == {("The Water Cream Oil-Free Pore Minimizing Refillable Moisturizer", "Tatcha"): "P1"}

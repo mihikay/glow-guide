@@ -7,6 +7,7 @@ The details behind the README: data, how each piece works, and the choices I mad
 | Source | What it contains | License | How it's fetched |
 |---|---|---|---|
 | Sephora Products and Skincare Reviews (Nady Inky, Kaggle) | 8,494 products (2,420 skincare), 1,094,411 skincare reviews from 2008 to 2023 | CC BY 4.0 | Kaggle CLI if available, otherwise a public Hugging Face copy |
+| Sephora Skincare Reviews & Sentiment (Natasha Messier, Kaggle) | 18,554 unique reviews, mostly skincare (40,234 rows before removing repeats), 75% from 2025, latest October 2025; prices and ratings as of 2025 | MIT | Public Hugging Face copy |
 | EU CosIng database exports (European Commission, 13/09/2024) | 30,079 ingredient names with official functions; Annex III (restricted) and Annex V (preservatives) conditions | Commission reuse policy (reuse allowed with attribution) | Hugging Face copy of the official export files |
 
 Every file is checked against a pinned SHA-256 in `src/glowguide/pipeline/download.py`, so the analysis always
@@ -23,12 +24,31 @@ dupe-finder project exactly.
 - I looked for an open, trustworthy source on pregnancy or medical safety of ingredients and didn't find one with
   a license I could use. That's why medical questions are refused instead of answered (section 5).
 
+**Adding the 2025 reviews.** The 2023 dataset is large and detailed but ends in early 2023, so a smaller 2025
+dataset is layered on top. Its file repeats each review once per marketing label (vegan, clean, ...), so 40,234 rows
+are really 18,554 reviews. It has no ingredient lists and no reviewer skin types, so it adds to the catalog rather
+than replacing it:
+- *Matching products.* 588 of its products match a 2023 listing: 546 by exact brand and name, and 42 whose names
+  differ only in words the site adds or drops ("Refillable", "Face", "PA+++"). A swap of product type ("Serum" vs
+  "Cream", "Mask" vs "Treatment") never counts as a match, and minis only match minis. All 42 inexact matches were
+  checked by hand (`eval/recent_matches.csv`). Matched products get their 2025 reviews, their 2025 price (used by
+  the price filters) and their 2025 rating, with the 2023 values kept on the card.
+- *New products.* 908 skincare products appear only in the 2025 data (rhode, for example). They get a card with
+  price, rating, Sephora's labels and description, and a plain note that the ingredient list isn't available, so
+  they never pass a "fragrance-free" or "without silicones" filter.
+- *Renamed products stay separate.* Some new products are 2023 products under a new name ("Niacinamide 10% + Zinc
+  1% Serum for Oily Skin"). Merging them would need looser matching, which the hand check showed merges different
+  products too, so they stay as separate listings, and the parser prefers the listing with a full ingredient card.
+- *Recent reviews.* Every review now carries its month and year. Asking about "recent reviews", "lately" or "2025"
+  limits review search to 2024 and 2025.
+
 **What gets indexed**
-- *Product cards* (2,420): name, brand, category, price, size, Sephora rating, merchandising tags, a
+- *Product cards* (3,328: 2,420 from 2023 and 908 added from 2025): name, brand, category, price, size, Sephora rating, merchandising tags, a
   label-based fragrance note, the first ingredients, and average rating by reviewer skin type computed from all
   1.09M reviews.
-- *Review snippets* (51,514): up to 25 per product, chosen by helpful votes, with up to 30% of slots reserved for
-  the most helpful critical reviews (1 or 2 stars) so complaints are findable too. Reviewer IDs are dropped.
+- *Review snippets* (66,088): up to 25 per product from 2023, chosen by helpful votes, with up to 30% of slots
+  reserved for the most helpful critical reviews (1 or 2 stars) so complaints are findable too, plus all 14,574
+  usable reviews from the 2025 data. Reviewer IDs are dropped.
 - *Ingredient facts* (3,581): one per CosIng entry that appears on at least one label, with the official function,
   EU limits paired with the product types they apply to, and how many catalog products contain it.
 
@@ -127,10 +147,12 @@ hair, fragrance and non-beauty questions get a polite "outside what I know". Nei
 
 **Dev and test split.** I wrote the 133 dev questions after building the parser, then used them for error
 analysis and fixes. To get an honest number I then wrote 40 fresh test questions (new products, new ingredients,
-new phrasings) and froze them before looking at any result; they were never used to tune anything. A few dev
+new phrasings) and froze them before looking at any result; they were never used to tune anything. Later, after adding the 2025 data, I wrote 4 more dev questions about it (recent
+reviews of two catalog products, and reviews and the price of a 2025-only product), for 137 dev questions. A few dev
 questions resemble the probe queries I used while building the parser, which is one more reason the test split is
 the number to trust.
 
 **Hand grading.** The automatic checker is itself a model, so I graded every sentence of 30 randomly sampled
-answers by hand against their sources, before and after the exact checks in section 4 were added, plus 21
+answers by hand against their sources, before and after the exact checks in section 4 were added and again on
+the final build with the 2025 data, plus 21
 sentences the checker removed (labels in `eval/hand_grades.jsonl`, results in [EVALUATION.md](EVALUATION.md#4-grading-the-checker-by-hand)).

@@ -89,7 +89,7 @@ class Advisor:
                 calls.append(("get_products", pids))
                 per = 6 if plan.intent == "reviews" else (2 if plan.intent == "compare" else 3)
                 for pid in pids:
-                    sources += eng.mine_reviews(plan.question, [pid], plan.skin_type, k=per, sc=sc)
+                    sources += eng.mine_reviews(plan.question, [pid], plan.skin_type, k=per, sc=sc, recent=plan.recent)
                 calls.append(("mine_reviews", per))
             elif plan.intent == "ingredient":
                 sources += eng.lookup_ingredient(plan, k=3, sc=sc)
@@ -100,7 +100,7 @@ class Advisor:
                 sources += prods
                 calls.append(("search_products", t))
                 for p in prods[:3]:
-                    sources += eng.mine_reviews(plan.question, [p.id], plan.skin_type, k=1, sc=sc)
+                    sources += eng.mine_reviews(plan.question, [p.id], plan.skin_type, k=1, sc=sc, recent=plan.recent)
                 calls.append(("mine_reviews", [p.id for p in prods[:3]]))
                 if plan.include_families:
                     sources += eng.lookup_ingredient(plan, k=1, sc=sc)[:1]

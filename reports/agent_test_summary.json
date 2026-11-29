@@ -6,22 +6,22 @@
   "unanswerable_handled": 0.667,
   "answer_rate_on_answerable": 0.867,
   "false_dont_know_rate": 0.133,
-  "draft_claims": 85,
-  "draft_groundedness": 0.694,
+  "draft_claims": 79,
+  "draft_groundedness": 0.658,
   "made_up_citations_per_answer": 0.0,
   "drafts_with_made_up_citation": 0.0,
   "answers_citing_a_gold_source": 0.923,
-  "retries_used": 0.3,
+  "retries_used": 0.275,
   "extractive_fallbacks": 0.0,
-  "latency_p50_s": 15.0,
-  "latency_p95_s": 45.4,
-  "llm_answer_latency_p50_s": 18.0,
-  "llm_answer_latency_p95_s": 47.6,
+  "latency_p50_s": 22.8,
+  "latency_p95_s": 49.0,
+  "llm_answer_latency_p50_s": 26.2,
+  "llm_answer_latency_p95_s": 50.9,
   "by_type": {
     "recommend": {
       "n": 11,
       "status_ok": 1.0,
-      "gold_cited": 0.818
+      "gold_cited": 1.0
     },
     "unanswerable": {
       "n": 3,
@@ -35,13 +35,13 @@
     },
     "reviews": {
       "n": 6,
-      "status_ok": 1.0,
+      "status_ok": 0.667,
       "gold_cited": 1.0
     },
     "compare": {
       "n": 3,
-      "status_ok": 0.333,
-      "gold_cited": 1.0
+      "status_ok": 1.0,
+      "gold_cited": 0.333
     },
     "ingredient": {
       "n": 5,

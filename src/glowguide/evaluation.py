@@ -57,6 +57,8 @@ def review_gold(reviews: pd.DataFrame, g: dict) -> set[str]:
         r = r[r["rating"] <= g["max_rating"]]
     if "skin_type" in g:
         r = r[r["skin_type"] == g["skin_type"]]
+    if "min_year" in g:
+        r = r[pd.to_datetime(r["submission_time"], errors="coerce").dt.year >= g["min_year"]]
     return set(r["review_id"])
 
 

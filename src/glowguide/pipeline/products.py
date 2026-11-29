@@ -61,16 +61,33 @@ def clean_products(raw: pd.DataFrame, cosing: CosIng) -> pd.DataFrame:
 
 def product_card(p: pd.Series | dict, stats: dict | None = None, max_ingredients: int = 12) -> str:
     """The text that represents a product in search and in the model's context."""
-    parts = [f"{p['name']} by {p['brand']}.", f"Category: {p['category']} > {p['subcategory']}.",
-             f"Price: ${p['price_usd']:.2f}" + (f" ({p['size']})." if p["size"] else ".")]
-    if pd.notna(p.get("rating")):
-        parts.append(f"Sephora rating {p['rating']:.2f}/5 from {int(p['reviews'] or 0):,} reviews.")
+    parts = [f"{p['name']} by {p['brand']}.", f"Category: {p['category']} > {p['subcategory']}."]
+    p25, r25 = p.get("price_2025"), p.get("rating_2025")
+    # The 2025 file stores an average when a product comes in several sizes (e.g. 24.166667); say so.
+    avg = ", averaged across sizes" if abs(round(p["price_usd"] * 100) - p["price_usd"] * 100) > 1e-6 else ""
+    if p.get("source") == "2025":
+        parts.append(f"Price: ${p['price_usd']:.2f} (2025{avg}).")
+        if pd.notna(p.get("rating")):
+            parts.append(f"Sephora rating {p['rating']:.2f}/5 from {int(p['reviews'] or 0):,} reviews (2025).")
+    else:
+        if pd.notna(p25):
+            parts.append(f"Price: ${p25:.2f} (2025{avg}); was ${p['price_2023']:.2f}" + (f" for {p['size']}" if p["size"] else "")
+                         + " in 2023.")
+        else:
+            parts.append(f"Price: ${p['price_usd']:.2f}" + (f" ({p['size']})." if p["size"] else "."))
+        if pd.notna(p.get("rating")):
+            parts.append(f"Sephora rating {p['rating']:.2f}/5 from {int(p['reviews'] or 0):,} reviews (2023)"
+                         + (f"; {r25:.2f}/5 in 2025." if pd.notna(r25) else "."))
     if p["tags"]:
         parts.append("Tags: " + ", ".join(p["tags"]) + ".")
     if p["fragrance_free"] is True:
         parts.append("No fragrance/parfum on the ingredient label.")
     elif p["fragrance_free"] is False:
         parts.append("Fragrance/parfum is on the ingredient label.")
+    if p.get("source") == "2025":
+        if p.get("description"):
+            parts.append(f"Sephora description: {p['description']}")
+        parts.append("Ingredient list: not available for this product.")
     if p["inci"]:
         parts.append("First ingredients: " + ", ".join(t.title() for t in p["inci"][:max_ingredients]) + ".")
     if stats:

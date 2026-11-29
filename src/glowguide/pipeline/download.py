@@ -8,6 +8,8 @@ Sources
   restricted substances, Annex V preservatives), reusable with attribution under the Commission's
   reuse policy. The official site blocks scripted downloads, so a Hugging Face copy of the
   official export files (dated 13/09/2024) is used.
+- Newer reviews (mostly 2024-2025): "Sephora Skincare Reviews & Sentiment" by Natasha Messier on Kaggle, MIT
+  license, via a public Hugging Face copy.
 
 Because each file is checked, the analysis always runs on exactly the same data.
 """
@@ -26,6 +28,9 @@ from glowguide.config import settings
 
 KAGGLE_DATASET = "nadyinky/sephora-products-and-skincare-reviews"
 SEPHORA_MIRROR = "https://huggingface.co/datasets/eyachawechi/my-sephora-data/resolve/a06638d819d5a69fdf6014c5c16c77cad2c9b08f/"
+RECENT_MIRROR = ("https://huggingface.co/datasets/haoxianc/natashamessier_sephora-skincare-reviews-and-sentiment/"
+                 "resolve/38ca410ca3c08d04c930f8a61d1d2234199fe78b/")
+RECENT_REMOTE = {"sephora_2025_reviews.csv": "sephora_data/clean_data/combined_product_review_data.csv"}
 COSING_MIRROR = "https://huggingface.co/datasets/nad949/CosIng/resolve/2978cd39d1856dc05b286b138c46fe65fd85ef6d/"
 
 FILES = {
@@ -39,6 +44,7 @@ FILES = {
     "COSING_Ingredients-Fragrance Inventory_v2.csv": ("e414d9b336ee8117b0853991d9d75f8b0075372512b3550255a962b959acf02f", "cosing"),
     "COSING_Annex_III_v2.xls": ("f4c9a7af5b67ac17a09f1a9c4631b873758033ea9758c387742c5a646e4dcacd", "cosing"),
     "COSING_Annex_V_v2.xls": ("cbaa5dd0c5b0cd0a768e838341468d7351addbfaf4db257544f74184d10fc9a8", "cosing"),
+    "sephora_2025_reviews.csv": ("eac217a3ba81fb2559088b45838da09c534cb5e74ab5108e2b841fb427f7cbc9", "recent"),
 }
 
 
@@ -59,9 +65,9 @@ def _from_kaggle(name: str, tmp: Path) -> Path | None:
     return f if r.returncode == 0 and f.exists() else None
 
 
-def _from_url(base: str, name: str, tmp: Path) -> Path:
+def _from_url(base: str, name: str, tmp: Path, remote: str | None = None) -> Path:
     f = tmp / name
-    urllib.request.urlretrieve(base + urllib.parse.quote(name), f)
+    urllib.request.urlretrieve(base + urllib.parse.quote(remote or name), f)
     return f
 
 
@@ -75,7 +81,8 @@ def fetch(name: str, dest_dir: Path) -> bool:
         tmp = Path(t)
         f = _from_kaggle(name, tmp) if source == "sephora" else None
         if f is None:
-            f = _from_url(SEPHORA_MIRROR if source == "sephora" else COSING_MIRROR, name, tmp)
+            base = {"sephora": SEPHORA_MIRROR, "cosing": COSING_MIRROR, "recent": RECENT_MIRROR}[source]
+            f = _from_url(base, name, tmp, RECENT_REMOTE.get(name))
         got = sha256(f)
         if got != expected:
             print(f"  FAIL  {name}: checksum {got} does not match. Not using it.", file=sys.stderr)

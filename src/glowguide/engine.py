@@ -57,6 +57,7 @@ class Engine:
         self.inci_to_id = dict(zip(ingredients["inci"], ingredients["ingredient_id"]))
         self._review_pid = reviews["product_id"].to_numpy()
         self._review_skin = reviews["skin_type"].fillna("").to_numpy()
+        self._review_year = pd.to_datetime(reviews.get("submission_time", pd.Series([None] * len(reviews))), errors="coerce").dt.year.fillna(0).to_numpy()
 
     # ---------- loading ----------
     @classmethod
@@ -132,7 +133,8 @@ class Engine:
         return out
 
     def mine_reviews(self, query: str, product_ids: list[str] | None = None, skin_type: str | None = None,
-                     k: int = 4, sc: SearchConfig = SearchConfig(), timings: dict | None = None) -> list[Source]:
+                     k: int = 4, sc: SearchConfig = SearchConfig(), timings: dict | None = None,
+                     recent: bool = False) -> list[Source]:
         mask = None
         if product_ids:
             mask = np.isin(self._review_pid, product_ids)
@@ -142,6 +144,10 @@ class Engine:
                     mask = with_skin
         elif skin_type and sc.use_filters:
             mask = self._review_skin == skin_type
+        if recent and sc.use_filters:   # "recent reviews": only 2024-2025, unless that leaves too few
+            new = (mask if mask is not None else np.ones(len(self._review_year), bool)) & (self._review_year >= 2024)
+            if new.sum() >= 3:
+                mask = new
         hits = self.reviews.search(query, sc.mode, mask, k=k, candidates=self.cfg.candidates, rrf_k=self.cfg.rrf_k,
                                    reranker=self.reranker, timings=timings)
         return [self._review_source(h.meta, h.text) for h in hits]
@@ -172,7 +178,9 @@ class Engine:
 
     # ---------- helpers ----------
     def _product_brief(self, meta: dict, plan: Plan | None) -> str:
-        bits = [f"{meta['name']} by {meta['brand']}. {meta['category']} > {meta['subcategory']}. Price: ${meta['price_usd']:.2f}."]
+        year = " (2025)" if meta.get("source") == "2025" or pd.notna(meta.get("price_2025")) else ""
+        bits = [f"{meta['name']} by {meta['brand']}. {meta['category']} > {meta['subcategory']}. "
+                f"Price: ${meta['price_usd']:.2f}{year}."]
         if pd.notna(meta.get("rating")):
             bits.append(f"Sephora rating {meta['rating']:.2f}/5 from {int(meta.get('reviews') or 0):,} reviews.")
         if meta["tags"]:

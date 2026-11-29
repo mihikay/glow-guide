@@ -14,14 +14,15 @@ STATUS_LABEL = {"answered": "Answered from sources", "refused_medical": "Medical
                 "out_of_scope": "Outside what I know", "dont_know": "Not enough evidence", "error": "Error"}
 EXAMPLES = ["Fragrance-free moisturizer under $30 for dry skin",
             "Do reviewers say the Supergoop! Unseen Sunscreen leaves a white cast?",
-            "Tatcha The Water Cream vs The Dewy Skin Cream",
+            "What do people say about the rhode Peptide Lip Tint?",
+            "What do recent reviews say about the Summer Fridays CC Me serum?",
             "How much salicylic acid is allowed in EU leave-on skincare?",
             "Is retinol safe while pregnant?"]
 
 st.set_page_config(page_title="Glow Guide", page_icon="✨", layout="wide")
 st.title("Glow Guide")
-st.caption("A skincare advisor that answers only from Sephora products, real reviews and EU CosIng ingredient facts, "
-           "and shows its sources.")
+st.caption("A skincare advisor that answers only from Sephora products, real reviews (2008 to 2025) and EU CosIng "
+           "ingredient facts, and shows its sources.")
 
 with st.sidebar:
     st.subheader("Try one")

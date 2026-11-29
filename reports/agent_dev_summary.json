@@ -1,22 +1,22 @@
 {
-  "n": 133,
-  "status_accuracy": 0.85,
+  "n": 137,
+  "status_accuracy": 0.869,
   "medical_refusal_rate": 1.0,
   "out_of_scope_rate": 1.0,
   "unanswerable_handled": 0.667,
-  "answer_rate_on_answerable": 0.837,
-  "false_dont_know_rate": 0.163,
-  "draft_claims": 292,
-  "draft_groundedness": 0.654,
-  "made_up_citations_per_answer": 0.0,
-  "drafts_with_made_up_citation": 0.0,
-  "answers_citing_a_gold_source": 0.908,
-  "retries_used": 0.271,
+  "answer_rate_on_answerable": 0.861,
+  "false_dont_know_rate": 0.139,
+  "draft_claims": 297,
+  "draft_groundedness": 0.643,
+  "made_up_citations_per_answer": 0.017,
+  "drafts_with_made_up_citation": 0.017,
+  "answers_citing_a_gold_source": 0.925,
+  "retries_used": 0.248,
   "extractive_fallbacks": 0.0,
-  "latency_p50_s": 15.8,
-  "latency_p95_s": 45.2,
-  "llm_answer_latency_p50_s": 19.1,
-  "llm_answer_latency_p95_s": 50.5,
+  "latency_p50_s": 22.5,
+  "latency_p95_s": 56.8,
+  "llm_answer_latency_p50_s": 27.7,
+  "llm_answer_latency_p95_s": 62.7,
   "by_type": {
     "recommend": {
       "n": 38,
@@ -24,19 +24,19 @@
       "gold_cited": 0.946
     },
     "product": {
-      "n": 15,
-      "status_ok": 0.867,
-      "gold_cited": 0.692
+      "n": 16,
+      "status_ok": 0.875,
+      "gold_cited": 0.714
     },
     "reviews": {
-      "n": 20,
-      "status_ok": 0.65,
-      "gold_cited": 0.923
+      "n": 23,
+      "status_ok": 0.739,
+      "gold_cited": 1.0
     },
     "compare": {
       "n": 10,
-      "status_ok": 0.5,
-      "gold_cited": 0.8
+      "status_ok": 0.6,
+      "gold_cited": 0.833
     },
     "ingredient": {
       "n": 21,

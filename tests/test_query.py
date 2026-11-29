@@ -63,3 +63,9 @@ def test_brand_without_product_becomes_a_filter(products, ingredients):
 
 def test_brand_not_in_catalog_is_noted():
     assert parse("best CeraVe moisturizer").missing_brand == "CeraVe"
+
+
+def test_recent_reviews_flag():
+    assert parse("What do recent reviews say about the Water Cream?").recent
+    assert parse("Is it still good in 2025?").recent
+    assert not parse("What do reviewers say about the Water Cream?").recent
