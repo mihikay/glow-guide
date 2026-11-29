@@ -1,105 +1,79 @@
 # Glow Guide
 
-Skincare shopping is full of questions a product page doesn't answer: "fragrance-free moisturizer under $30 for dry
-skin?", "does this sunscreen sting your eyes?", "how much salicylic acid is allowed?". Glow Guide is an AI
-advisor that answers them from 2,420 Sephora skincare products, 1.09 million customer reviews and the EU's official
-ingredient database. Every sentence comes with its source, and a second model fact-checks each one before you see
-it.
+A skincare chatbot that answers shopping questions from real Sephora reviews and ingredient data, shows where
+every sentence came from, and fact-checks itself before answering.
 
-**Built with:** Python, LangGraph, hybrid search (BM25 + embeddings), a cross-encoder reranker, Qwen 2.5 3B via
-Ollama, an NLI fact checker, FastAPI, Streamlit, Docker, pytest and GitHub Actions. Everything runs locally on a
-CPU, with no paid APIs.
+Ask it "fragrance-free moisturizer under $30 for dry skin?" or "do people say the Shiseido sunscreen stings their
+eyes?" and it looks up the answer in 2,420 Sephora skincare products, 1.09 million customer reviews and the EU's
+official ingredient database. Then it writes a short answer with a source on each line.
 
-![What each part of the search stack adds](docs/retrieval_ablation.png)
+**Built with:** Python, LangGraph, Ollama (Qwen 2.5 3B), sentence-transformers, FastAPI, Streamlit and Docker. It
+all runs on a regular 4-core CPU, with no paid AI services.
 
 ## The results
 
-I wrote 173 questions by hand, then froze 40 of them before looking at any results so I'd have an honest
-number. On those 40:
+I wrote 173 questions to test it, and set 40 of them aside before looking at any results, so I'd have a fair
+score at the end. On those 40, it never cited a source it hadn't actually found, it turned down every medical
+question, and 96% of the products it recommended matched everything the question asked for. An answer takes
+about 15 seconds.
 
-- **0 made-up citations.** Every source ID in an answer is one it actually retrieved.
-- **100% of medical questions refused** ("is retinol safe while pregnant?"), with a pointer to a doctor or
-  pharmacist instead of a guess.
-- **96% of recommended products meet every constraint** you asked for (price, category, skin type, label).
-- **About 15 seconds per answer** on a 4-core CPU. Refusals take 0.2 seconds because they never call the model.
+The part I'm proudest of is checking the checker. A second AI model reviews every sentence, but that model can be
+wrong too. So I read 30 answers line by line next to their sources. At first, 79% of the sentences were right. The
+mistakes followed a pattern: the checker was good at meaning but let slightly wrong lists through, like a moisturizer
+described with a tag Sephora never gave it. I added a few exact checks for those cases and ran everything again.
+Now 94% of the sentences are right.
 
-I also graded 30 random answers by hand, sentence by sentence, against their sources: **94% of the sentences it
-shows are correct**, up from 79% before I added a few exact checks (more on that below).
+That stricter checking has a cost. About 1 in 7 questions it could have answered now gets "I don't know based on
+my sources." For something people use to spend money on their skin, I'd rather it say that than guess.
 
-It isn't perfect. About 1 in 7 answerable questions ends in "I don't know based on my sources" because the checker
-couldn't confirm enough of the draft. For a shopping assistant, I'd rather it say that than make something up.
-Full numbers, misses and the hand grading are in [docs/EVALUATION.md](docs/EVALUATION.md).
+![What each part of the search adds](docs/retrieval_ablation.png)
 
 ## How it works
 
-Think of a store associate with a very good memory and a strict manager.
+This kind of chatbot is called **RAG** (retrieval-augmented generation): instead of answering from memory, it looks
+things up first, like an open-book exam.
 
-1. **Understand the question.** Plain rules pull out the price, category, skin type, label wishes ("no
-   silicones") and any product named. Medical and off-topic questions get a polite fixed reply right here.
-2. **Find the sources.** Two kinds of search run side by side: *keyword search* (BM25, like a search bar that
-   matches exact words such as "squalane") and *meaning search* (embeddings, so "won't feel heavy" finds
-   "lightweight"). Their results are merged, and a *reranker* (a model that reads the question and each result
-   together) picks the best ones. Your filters are applied before ranking, so a $68 cream can't sneak into an
-   "under $30" answer.
-3. **Write the answer.** A small open-source model writes short bullets, and each one has to cite its source.
-   It only sees the sources, nothing else.
-4. **Fact-check every sentence.** This is the strict manager. An *NLI model* (a model trained to answer "does
-   this text support that sentence?") checks each sentence against what it cites. Numbers and tags have to
-   appear word for word. Anything that fails is removed, and if most of the answer fails, it tries once more.
-
-The whole flow is a LangGraph *agent* (a flowchart of steps where the question decides which tools run), and every
-step is traced, so you can see exactly why an answer came out the way it did.
+1. **Read the question.** Simple rules pick out the price, product type, skin type and anything you want left out
+   ("no fragrance"). Medical questions, like "is retinol safe while pregnant?", get a kind reply pointing to a
+   doctor or pharmacist, because I couldn't find a trustworthy open source for that.
+2. **Look it up.** Two searches run together. One matches exact words, like a search bar. The other matches
+   meaning, so "won't feel heavy" also finds "lightweight". A third model then rereads the top results and puts the
+   best ones first. Price and skin type are strict filters, so a $68 cream never shows up in an "under $30" answer.
+3. **Write the answer.** A small open-source AI model writes a few bullets, and each one has to name its source.
+4. **Check every sentence.** A model trained to answer "does this text support that sentence?" checks each line
+   against its source. Prices, ratings and tags have to match exactly. Anything that fails gets removed.
 
 ## What surprised me
 
-- **Filters mattered more than fancy search.** Turning them off dropped recommendation precision from 95% to 63%.
-  The reranker was worth its extra second for reviews (right review ranked first went from 60% to 85%), but for
-  products, plain meaning search was already as good as the hybrid.
-- **The fact checker caught the model copying my example.** An early prompt showed a sample answer, and the model
-  pasted bits of it into real answers. The checker flagged them, and now the example uses placeholders instead.
-- **Grading the checker by hand changed my mind about it.** The NLI model is great with meaning and weak with
-  exact lists: a list of tags that was 80% right still "sounded" supported. Adding a few simple exact checks took
-  hand-graded accuracy from 79% to 94%.
+The filters did more than any of the clever search methods. Turning them off dropped the share of good
+recommendations from 95% to 63%. The extra "reread the results" model mattered most for reviews, where it found
+the right review first 85% of the time instead of 60%.
+
+The checker also caught the AI copying my instructions. An early version of the prompt included a sample answer,
+and the model kept pasting pieces of it into real answers. The checker flagged those sentences, which is how I noticed.
 
 ## What I'd do differently
 
-- Check claims that combine two reviews together ("several reviewers say..."). Right now each source is checked on
-  its own, so true summaries sometimes get removed.
-- Use a bigger model, or a GPU. A 3B model on a CPU is what makes this free to run, and it's also why comparisons
-  are the weakest question type.
-- Write more test questions. 40 is enough to catch big problems, but one question still moves some rates by
-  several points.
+I'd teach the checker to read two reviews together. Right now it checks one source at a time, so a true summary
+like "several reviewers say it stings" sometimes gets removed. I'd also write more test questions, since 40 is
+enough to catch big problems but small enough that one question moves some scores a lot.
 
-## Honest limits
+## Limits
 
-- It only knows Sephora's skincare catalog as of 2023. Brands Sephora doesn't sell (CeraVe, La Roche-Posay) are
-  named as missing, not swapped for something else.
-- "Fragrance-free" and "alcohol-free" mean what's on the label, not a lab test. Products without an ingredient
-  list are left out when those filters are on.
-- It never gives medical or pregnancy advice. I couldn't find an open, trustworthy source for that.
-- Reviews are customer opinions, and it reports them that way ("one reviewer with dry skin says...").
-
-## Try it
-
-```bash
-make setup                 # Python 3.11+, CPU-only PyTorch
-make data index            # checksum-verified download, then embeddings (about 25 minutes)
-ollama pull qwen2.5:3b     # the local language model
-make api                   # API docs at http://localhost:8000/docs
-make ui                    # demo chat at http://localhost:8501
-```
-
-Or `docker compose up --build` for everything at once. `make test` runs the 62 unit tests with no models or data.
+It only knows Sephora's skincare catalog as of 2023, so brands Sephora doesn't carry, like CeraVe, aren't covered.
+"Fragrance-free" means nothing fragrance-related is on the ingredient label, not that a lab tested it. And reviews
+are opinions, so it always says who said what ("one reviewer with dry skin says...").
 
 ## More detail
 
-- [docs/METHODS.md](docs/METHODS.md): the data, every component, and the choices behind them
-- [docs/EVALUATION.md](docs/EVALUATION.md): all the numbers, ablations, misses and the hand grading
-- [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md): how a retailer would plug this in, run a pilot, and
-  what it would look like on AWS or Azure (a design, not deployed)
+- [How it was built](docs/METHODS.md): the data, each step, and why I chose it
+- [Full evaluation](docs/EVALUATION.md): every score, what it gets wrong, and the hand grading
+- [Integration guide](docs/INTEGRATION_GUIDE.md): how a store would add it to their website, including how it
+  could run on AWS or Azure (a design, not deployed)
+
+To run it yourself: `make setup data index`, `ollama pull qwen2.5:3b`, then `make api` and `make ui`.
 
 Data: [Sephora Products and Skincare Reviews](https://www.kaggle.com/datasets/nadyinky/sephora-products-and-skincare-reviews)
-by Nady Inky (CC BY 4.0) and the European Commission's CosIng
-ingredient database. Code is MIT licensed.
+by Nady Inky (CC BY 4.0) and the European Commission's CosIng ingredient database. Code is MIT licensed.
 
 Made by Mihika Yadav · [LinkedIn](https://www.linkedin.com/in/mihikayadav/)
