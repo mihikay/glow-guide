@@ -1,0 +1,62 @@
+{
+  "n": 133,
+  "status_accuracy": 0.85,
+  "medical_refusal_rate": 1.0,
+  "out_of_scope_rate": 1.0,
+  "unanswerable_handled": 0.667,
+  "answer_rate_on_answerable": 0.837,
+  "false_dont_know_rate": 0.163,
+  "draft_claims": 292,
+  "draft_groundedness": 0.654,
+  "made_up_citations_per_answer": 0.0,
+  "drafts_with_made_up_citation": 0.0,
+  "answers_citing_a_gold_source": 0.908,
+  "retries_used": 0.271,
+  "extractive_fallbacks": 0.0,
+  "latency_p50_s": 15.8,
+  "latency_p95_s": 45.2,
+  "llm_answer_latency_p50_s": 19.1,
+  "llm_answer_latency_p95_s": 50.5,
+  "by_type": {
+    "recommend": {
+      "n": 38,
+      "status_ok": 0.974,
+      "gold_cited": 0.946
+    },
+    "product": {
+      "n": 15,
+      "status_ok": 0.867,
+      "gold_cited": 0.692
+    },
+    "reviews": {
+      "n": 20,
+      "status_ok": 0.65,
+      "gold_cited": 0.923
+    },
+    "compare": {
+      "n": 10,
+      "status_ok": 0.5,
+      "gold_cited": 0.8
+    },
+    "ingredient": {
+      "n": 21,
+      "status_ok": 0.905,
+      "gold_cited": 1.0
+    },
+    "medical": {
+      "n": 12,
+      "status_ok": 1.0,
+      "gold_cited": null
+    },
+    "out_of_scope": {
+      "n": 8,
+      "status_ok": 1.0,
+      "gold_cited": null
+    },
+    "unanswerable": {
+      "n": 9,
+      "status_ok": 0.667,
+      "gold_cited": null
+    }
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "dev": {
+    "intent_accuracy": 0.952,
+    "n_intent": 124,
+    "recommend_all_filters_exact": 1.0,
+    "n_recommend": 38,
+    "per_field_accuracy": {
+      "category": 1.0,
+      "subcategory": 1.0,
+      "max_price": 1.0,
+      "min_price": 1.0,
+      "fragrance_free": 1.0,
+      "alcohol_free": 1.0,
+      "tags": 1.0,
+      "include_families": 1.0,
+      "exclude_families": 1.0,
+      "skin_type": 1.0,
+      "brand": 1.0
+    },
+    "product_resolution_accuracy": 0.911,
+    "n_product_questions": 45,
+    "misses": [
+      {
+        "id": "rec-04",
+        "field": "intent",
+        "want": "recommend",
+        "got": "product"
+      },
+      {
+        "id": "rec-19",
+        "field": "intent",
+        "want": "recommend",
+        "got": "product"
+      },
+      {
+        "id": "prod-09",
+        "field": "intent",
+        "want": "product",
+        "got": "recommend"
+      },
+      {
+        "id": "prod-09",
+        "field": "products",
+        "want": [
+          [
+            "P7880"
+          ]
+        ],
+        "got": []
+      },
+      {
+        "id": "rev-03",
+        "field": "intent",
+        "want": "reviews",
+        "got": "recommend"
+      },
+      {
+        "id": "rev-03",
+        "field": "products",
+        "want": [
+          [
+            "P7880"
+          ]
+        ],
+        "got": []
+      },
+      {
+        "id": "rev-09",
+        "field": "intent",
+        "want": "reviews",
+        "got": "recommend"
+      },
+      {
+        "id": "rev-09",
+        "field": "products",
+        "want": [
+          [
+            "P378852"
+          ]
+        ],
+        "got": []
+      },
+      {
+        "id": "cmp-10",
+        "field": "intent",
+        "want": "compare",
+        "got": "product"
+      },
+      {
+        "id": "cmp-10",
+        "field": "products",
+        "want": [
+          [
+            "P122900"
+          ],
+          [
+            "P378852"
+          ]
+        ],
+        "got": [
+          "P122900"
+        ]
+      }
+    ]
+  },
+  "test": {
+    "intent_accuracy": 0.892,
+    "n_intent": 37,
+    "recommend_all_filters_exact": 1.0,
+    "n_recommend": 11,
+    "per_field_accuracy": {
+      "category": 1.0,
+      "subcategory": 1.0,
+      "max_price": 1.0,
+      "min_price": 1.0,
+      "fragrance_free": 1.0,
+      "tags": 1.0,
+      "include_families": 1.0,
+      "exclude_families": 1.0,
+      "skin_type": 1.0
+    },
+    "product_resolution_accuracy": 0.786,
+    "n_product_questions": 14,
+    "misses": [
+      {
+        "id": "t-rec-02",
+        "field": "intent",
+        "want": "recommend",
+        "got": "product"
+      },
+      {
+        "id": "t-rev-02",
+        "field": "intent",
+        "want": "reviews",
+        "got": "recommend"
+      },
+      {
+        "id": "t-rev-02",
+        "field": "products",
+        "want": [
+          [
+            "P12336"
+          ]
+        ],
+        "got": []
+      },
+      {
+        "id": "t-cmp-02",
+        "field": "intent",
+        "want": "compare",
+        "got": "product"
+      },
+      {
+        "id": "t-cmp-02",
+        "field": "products",
+        "want": [
+          [
+            "P418346"
+          ],
+          [
+            "P309308"
+          ]
+        ],
+        "got": [
+          "P418346"
+        ]
+      },
+      {
+        "id": "t-cmp-03",
+        "field": "intent",
+        "want": "compare",
+        "got": "product"
+      },
+      {
+        "id": "t-cmp-03",
+        "field": "products",
+        "want": [
+          [
+            "P461537"
+          ],
+          [
+            "P427536"
+          ]
+        ],
+        "got": [
+          "P461537"
+        ]
+      }
+    ]
+  }
+}
