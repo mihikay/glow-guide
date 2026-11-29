@@ -52,12 +52,6 @@ the right review first 85% of the time instead of 60%.
 The checker also caught the AI copying my instructions. An early version of the prompt included a sample answer,
 and the model kept pasting pieces of it into real answers. The checker flagged those sentences, which is how I noticed.
 
-## What I'd do differently
-
-I'd teach the checker to read two reviews together. Right now it checks one source at a time, so a true summary
-like "several reviewers say it stings" sometimes gets removed. I'd also write more test questions, since 40 is
-enough to catch big problems but small enough that one question moves some scores a lot.
-
 ## Limits
 
 It only knows Sephora's skincare catalog as of 2023, so brands Sephora doesn't carry, like CeraVe, aren't covered.
